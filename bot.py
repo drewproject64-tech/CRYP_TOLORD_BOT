@@ -1,6 +1,7 @@
 """Educational crypto Telegram bot. No trading, wallet access or payment processing."""
 import logging
 import os
+import re
 from decimal import Decimal, InvalidOperation, localcontext
 from telegram import BotCommand, ReplyKeyboardMarkup, Update
 from telegram.ext import Application, CommandHandler, ContextTypes, MessageHandler, filters
@@ -72,8 +73,8 @@ def calculate_value(text: str) -> str:
     if len(parts) != 2:
         raise ValueError("Send exactly two numbers: quantity and unit price.")
     try:
-        if any(len(part) > 40 for part in parts):
-            raise ValueError("Each number must be at most 40 characters.")
+        if any(len(part) > 40 or not re.fullmatch(r"[0-9]+(?:\.[0-9]+)?|\.[0-9]+", part) for part in parts):
+            raise ValueError("Use plain non-negative decimal numbers, for example: 0.25 40000.")
         numbers = [Decimal(part) for part in parts]
         if any(not n.is_finite() or n < 0 or n > Decimal("1e18") or n.as_tuple().exponent < -12 for n in numbers):
             raise ValueError("Use non-negative finite numbers up to 10^18, with at most 12 decimal places.")
